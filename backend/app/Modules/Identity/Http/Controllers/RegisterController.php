@@ -5,6 +5,7 @@ namespace App\Modules\Identity\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Actions\RegisterBusiness;
 use App\Modules\Identity\Http\Requests\RegisterRequest;
+use App\Modules\Identity\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 
 class RegisterController extends Controller
@@ -19,16 +20,7 @@ class RegisterController extends Controller
         $token = $owner->createToken('auth')->plainTextToken;
 
         return response()->json([
-            'user' => [
-                'id' => $owner->id,
-                'name' => $owner->name,
-                'email' => $owner->email,
-                'business' => [
-                    'id' => $owner->business->id,
-                    'name' => $owner->business->name,
-                ],
-                'roles' => $owner->roles->pluck('name'),
-            ],
+            'user' => new UserResource($owner),
             'token' => $token,
         ], 201);
     }
